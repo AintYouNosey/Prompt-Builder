@@ -1,3 +1,84 @@
+# Prompt Builder
+
+**🌐 Web app: [aintyounosey.github.io/Prompt-Builder](https://aintyounosey.github.io/Prompt-Builder/)**
+
+Prompt Builder comes in two versions:
+
+- **Web app** (in `docs/`): runs in any modern browser on desktop, tablet or phone. Nothing to install.
+- **Windows desktop app** (`StyleOrganizer.exe`): the original app, unchanged. Its guide is further down this page.
+
+## Web app
+
+The web app has the same four tabs as the desktop app (Styles, Character, Style Builder, Wildcards), the prompt footer as a side panel (a pull-up drawer on smaller screens), and the header tools (Duplicates, Random, Constrained, Chaos, Clear).
+
+### Privacy
+
+The app runs entirely in your browser. Files you import (CSV, JSON, wildcard TXT, `tags.json`), styles you create, saved characters and settings are stored only in your browser's local storage and IndexedDB. Nothing is uploaded, there is no server or account, and the page's Content Security Policy blocks requests to any other site. Clearing your browser's site data deletes everything, so use **⋮ Data → Export full backup** to keep a copy.
+
+### Bundled presets
+
+The web app ships with the general-purpose presets only:
+
+- `styles_sfw_v2.csv` (587 styles)
+- The SFW wildcard files (26 wildcards, each with a `_negative` pair)
+
+The adult CSVs and `nsfw_all` wildcards in this repository are **not** bundled into the website, so the public site stays within GitHub's acceptable use policies. You can still load any of them yourself: drop the files onto the page or use **⋮ Data → Import**. They stay on your device like any other import.
+
+### Importing your files
+
+Drop files anywhere on the page, or use **⋮ Data → Import files**:
+
+| File | Treated as |
+| --- | --- |
+| `.csv` | A Forge/A1111 style file (`name,prompt,negative_prompt[,description,category]`) |
+| `.txt` | A wildcard, one option per line. `name.txt` and `name_negative.txt` pair into one row |
+| `style_organizer_data.json` | The desktop app's data file: all CSVs, favourites, recents, usage, characters and quality words |
+| `prompt_builder_backup_*.json` | A full backup exported from the web app (same format, plus wildcards and settings) |
+| `tags.json` | Tag database for autocomplete, Similar search and Chaos (**⋮ Data → Import tags.json**) |
+
+Without a `tags.json`, autocomplete and Chaos use the tags found in your loaded styles and wildcards.
+
+### Notes on the web version
+
+- Inserted weighted tags use InvokeAI syntax `(tag)1.0` by default. Switch to A1111/Forge `(tag:1.0)` in **⋮ Data → Settings**. The weight editor reads and writes both.
+- Conflict detection flags a tag that one selection adds and another excludes, plus anything a style's description lists after `Conflicts:`.
+- The prompt text boxes can be edited by hand. **↺ Rebuild** returns to the automatic prompt.
+- Right-click a card, or tap its ⋯ button on touch screens, to copy, edit or delete it.
+
+### Deploying to GitHub Pages
+
+The site is the static `docs/` folder: plain HTML, CSS and JavaScript with no build step and only relative paths, so it works at `https://aintyounosey.github.io/Prompt-Builder/`.
+
+**Option A: GitHub Actions (recommended).** `.github/workflows/pages.yml` runs the unit tests and then publishes `docs/` on every push to `main` that touches the web app.
+
+1. Merge the web app branch into `main`.
+2. In the repository, open **Settings → Pages**.
+3. Under **Build and deployment → Source**, choose **GitHub Actions**.
+4. Open the **Actions** tab, select **Deploy web app to GitHub Pages**, and click **Run workflow** (or push any change to `docs/`).
+5. After about a minute the site is live at <https://aintyounosey.github.io/Prompt-Builder/>.
+
+**Option B: deploy from a branch.** In **Settings → Pages**, choose **Deploy from a branch**, then select `main` and the `/docs` folder. If you use this option, delete `.github/workflows/pages.yml` so the workflow doesn't fail on every push.
+
+### Running locally
+
+Browsers block module scripts on `file://` pages, so serve the folder instead of double-clicking `index.html`:
+
+```sh
+python3 -m http.server 8000 -d docs
+# then open http://localhost:8000/
+```
+
+### Tests
+
+```sh
+node --test tests/unit.test.mjs          # CSV, JSON and tag parsing, prompt assembly, weights, conflicts, wildcard randomisation
+python3 tests/e2e_test.py <base-url>     # browser test (needs Playwright); see the file header for setup
+```
+
+---
+
+# Desktop app (StyleOrganizer.exe)
+
 🎨 Style Organizer tab
 What it does: Loads your CSV style files and displays them as a visual card grid so you can browse and pick styles without scrolling through a dropdown.
 How to use it:
